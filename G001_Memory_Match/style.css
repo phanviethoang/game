@@ -1393,3 +1393,183 @@ body[data-theme="light"] .stat-item.opens-danger strong {
     transform: scale(1.04);
   }
 }
+
+/* =====================================================
+   CO VỪA ĐỦ MỌI KHUNG FRAME / IFRAME TỪ WEB CHA
+   ===================================================== */
+html,
+body {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+.game-container {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  padding: clamp(6px, 1.1vmin, 12px) clamp(8px, 1.4vmin, 16px) !important;
+}
+
+.game-layout {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 30vw, 400px) !important;
+  gap: clamp(8px, 1.2vmin, 14px) !important;
+}
+
+.board-column {
+  min-height: 0 !important;
+  padding: clamp(6px, 1vmin, 12px) clamp(8px, 1.2vmin, 14px) !important;
+  gap: clamp(4px, 0.8vmin, 8px) !important;
+  border-radius: clamp(10px, 1.4vmin, 16px) !important;
+}
+
+.game-board {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  gap: clamp(3px, 0.55vmin, 7px) !important;
+}
+
+body.has-shared-hud .game-board {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+.memory-card {
+  border-radius: clamp(6px, 0.9vmin, 10px) !important;
+  font-size: clamp(0.75rem, 2.2vmin, 1.65rem) !important;
+}
+
+.sidebar-panel {
+  min-height: 0 !important;
+  padding: clamp(6px, 1vmin, 12px) clamp(8px, 1.2vmin, 14px) !important;
+  gap: clamp(4px, 0.7vmin, 8px) !important;
+  border-radius: clamp(10px, 1.4vmin, 16px) !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+}
+
+.game-icon {
+  font-size: clamp(1rem, 2vmin, 1.35rem) !important;
+}
+
+.game-heading h1 {
+  font-size: clamp(0.88rem, 1.65vmin, 1.1rem) !important;
+}
+
+.subtitle {
+  font-size: clamp(0.66rem, 1.15vmin, 0.78rem) !important;
+}
+
+.icon-action-btn,
+.sound-button {
+  width: clamp(26px, 3.6vmin, 34px) !important;
+  height: clamp(26px, 3.6vmin, 34px) !important;
+  font-size: clamp(0.78rem, 1.4vmin, 0.95rem) !important;
+}
+
+.model-bar {
+  padding: clamp(4px, 0.65vmin, 7px) clamp(6px, 0.9vmin, 10px) !important;
+  gap: clamp(2px, 0.4vmin, 4px) !important;
+}
+
+.model-label {
+  font-size: clamp(0.68rem, 1.2vmin, 0.8rem) !important;
+}
+
+.model-select {
+  padding: clamp(3px, 0.5vmin, 5px) clamp(5px, 0.8vmin, 8px) !important;
+  font-size: clamp(0.68rem, 1.2vmin, 0.8rem) !important;
+}
+
+.stats-panel {
+  gap: clamp(3px, 0.55vmin, 6px) !important;
+}
+
+.stat-item {
+  padding: clamp(4px, 0.65vmin, 7px) clamp(7px, 1vmin, 11px) !important;
+  border-radius: clamp(7px, 1vmin, 10px) !important;
+}
+
+.stat-label {
+  font-size: clamp(0.68rem, 1.2vmin, 0.82rem) !important;
+}
+
+.stat-item strong {
+  font-size: clamp(0.78rem, 1.45vmin, 1rem) !important;
+}
+
+.help-panel {
+  gap: clamp(3px, 0.55vmin, 6px) !important;
+}
+
+.help-heading h2 {
+  font-size: clamp(0.76rem, 1.35vmin, 0.95rem) !important;
+}
+
+.help-heading p {
+  font-size: clamp(0.68rem, 1.2vmin, 0.82rem) !important;
+  margin-top: 1px !important;
+}
+
+.help-buttons {
+  gap: clamp(4px, 0.65vmin, 8px) !important;
+}
+
+.help-button {
+  padding: clamp(5px, 0.75vmin, 8px) clamp(6px, 0.9vmin, 10px) !important;
+  gap: clamp(4px, 0.7vmin, 8px) !important;
+  border-radius: clamp(7px, 1vmin, 10px) !important;
+}
+
+.help-icon {
+  font-size: clamp(0.82rem, 1.4vmin, 1rem) !important;
+}
+
+.help-text strong {
+  font-size: clamp(0.7rem, 1.22vmin, 0.84rem) !important;
+}
+
+.help-text small {
+  font-size: clamp(0.62rem, 1.05vmin, 0.74rem) !important;
+}
+
+.message {
+  padding: clamp(4px, 0.65vmin, 7px) clamp(6px, 0.9vmin, 10px) !important;
+  font-size: clamp(0.68rem, 1.18vmin, 0.8rem) !important;
+  line-height: 1.24 !important;
+}
+
+.game-footer {
+  font-size: clamp(0.62rem, 1.08vmin, 0.75rem) !important;
+}
+
+.tension-banner {
+  top: 4px !important;
+  padding: 4px 12px !important;
+  font-size: clamp(0.68rem, 1.2vmin, 0.82rem) !important;
+}
+
+@media (max-width: 680px), (max-height: 460px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(190px, 34vw, 280px) !important;
+  }
+
+  .subtitle,
+  .game-footer {
+    display: none !important;
+  }
+
+  .help-buttons {
+    grid-template-columns: 1fr !important;
+  }
+}
