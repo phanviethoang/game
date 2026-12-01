@@ -330,10 +330,24 @@
     return resolveExternalLevel(state);
   }
 
-  function getXpFromState(state) {
-    const value = Number(state?.currentXp ?? 0);
-    if (!Number.isFinite(value)) return 0;
-    return Math.max(0, Math.floor(value));
+  function getXpFromState(state = {}) {
+    const candidates = [
+      state?.currentXp,
+      state?.xp,
+      state?.initialXp,
+      state?.userXp,
+      state?.gameConfig?.currentXp,
+      state?.gameConfig?.xp
+    ];
+    for (const raw of candidates) {
+      if (raw !== undefined && raw !== null && String(raw).trim() !== "") {
+        const num = Number(raw);
+        if (Number.isFinite(num)) {
+          return Math.max(0, Math.floor(num));
+        }
+      }
+    }
+    return 0;
   }
 
   function getCurrentScore() {
@@ -1165,8 +1179,15 @@
   }
 
   function handleInit(state) {
+    const merged = {
+      ...getBridgeState(),
+      ...(state && typeof state === "object" ? state : {})
+    };
     bridgeInitialized = true;
-    initializeGame(state || {});
+    initializeGame(merged);
+    if (!gameStarted && !gameFinished && getXpFromState(merged) >= HELP_COST) {
+      startGame();
+    }
   }
 
   function handleStart(payload = {}) {
@@ -1179,9 +1200,16 @@
     if (!bridgeInitialized || !Array.isArray(cards) || cards.length !== TOTAL_CARDS) {
       initializeGame(latestState);
       bridgeInitialized = true;
+    } else {
+      const nextXp = getXpFromState(latestState);
+      if (nextXp > 0 && currentXp === 0) {
+        initialXp = nextXp;
+        currentXp = nextXp;
+      }
     }
 
     startGame();
+    updateStats();
   }
 
   function handleRestart(state) {
@@ -1341,8 +1369,9 @@
 
     syncHudOffset();
 
-    if (state.projectId === "standalone" || window.parent === window) {
+    if (state.projectId === "standalone" || window.parent === window || getXpFromState(state) >= HELP_COST) {
       startGame();
+      updateStats();
     }
   }
 

@@ -424,8 +424,9 @@ body.has-shared-hud .game-container {
   }
 }
 
+
 /* =====================================================
-   CO VỪA ĐỦ MỌI KHUNG FRAME / IFRAME TỪ WEB CHA
+   THU NHỎ KÍCH THƯỚC TRÒ CHƠI & CÁC Ô, GIỮ CỠ CHỮ RÕ RÀNG
    ===================================================== */
 html,
 body {
@@ -439,78 +440,74 @@ body {
 .game-container {
   width: 100% !important;
   height: 100% !important;
-  max-width: none !important;
-  padding: clamp(6px, 1.1vmin, 12px) clamp(8px, 1.4vmin, 16px) !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  padding: 10px 14px !important;
 }
 
 .game-layout {
   width: 100% !important;
   height: 100% !important;
   min-height: 0 !important;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 340px) !important;
-  gap: clamp(8px, 1.2vmin, 14px) !important;
+  grid-template-columns: minmax(0, 1fr) clamp(250px, 28vw, 330px) !important;
+  gap: 12px !important;
 }
 
 .stage-column,
 .sidebar-panel {
   min-height: 0 !important;
-  padding: clamp(6px, 1vmin, 12px) clamp(8px, 1.2vmin, 14px) !important;
-  gap: clamp(5px, 0.8vmin, 10px) !important;
-  border-radius: clamp(10px, 1.4vmin, 16px) !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
   overflow-y: auto !important;
 }
 
-.game-icon {
-  font-size: clamp(1rem, 2vmin, 1.4rem) !important;
-}
-
-.game-heading h1 {
-  font-size: clamp(0.9rem, 1.65vmin, 1.15rem) !important;
-}
-
-.subtitle {
-  font-size: clamp(0.66rem, 1.15vmin, 0.78rem) !important;
-}
-
 .question-card {
-  min-height: 0 !important;
-  padding: clamp(8px, 1.3vmin, 14px) !important;
-  gap: clamp(6px, 1vmin, 10px) !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
 }
 
 .prompt-text {
-  font-size: clamp(0.95rem, 2.2vmin, 1.45rem) !important;
+  font-size: clamp(1.15rem, 2.5vh, 1.85rem) !important;
 }
 
 .choices-grid {
-  gap: clamp(5px, 0.8vmin, 9px) !important;
+  gap: 7px !important;
 }
 
 .choice-btn {
-  padding: clamp(6px, 1vmin, 11px) clamp(8px, 1.2vmin, 12px) !important;
-  font-size: clamp(0.78rem, 1.45vmin, 1rem) !important;
+  padding: 9px 12px !important;
+  font-size: 0.96rem !important;
+}
+
+.game-heading h1 {
+  font-size: 1.08rem !important;
+}
+
+.subtitle {
+  font-size: 0.78rem !important;
 }
 
 .stat-item {
-  padding: clamp(5px, 0.75vmin, 9px) clamp(7px, 1vmin, 11px) !important;
+  padding: 6px 10px !important;
 }
 
 .stat-label {
-  font-size: clamp(0.68rem, 1.18vmin, 0.82rem) !important;
+  font-size: 0.82rem !important;
 }
 
 .stat-item strong {
-  font-size: clamp(0.8rem, 1.45vmin, 1.05rem) !important;
+  font-size: 1.02rem !important;
 }
 
 .message {
-  padding: clamp(5px, 0.75vmin, 9px) clamp(7px, 1vmin, 10px) !important;
-  font-size: clamp(0.68rem, 1.18vmin, 0.82rem) !important;
+  padding: 7px 10px !important;
+  font-size: 0.84rem !important;
 }
 
-@media (max-width: 680px), (max-height: 460px) {
+@media (max-width: 720px), (max-height: 480px) {
   .game-layout {
-    grid-template-columns: minmax(0, 1fr) clamp(185px, 32vw, 260px) !important;
+    grid-template-columns: minmax(0, 1fr) clamp(200px, 32vw, 270px) !important;
+    gap: 8px !important;
   }
 
   .subtitle,
