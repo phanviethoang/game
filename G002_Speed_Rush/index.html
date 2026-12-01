@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>G002 - Math & Logic Speed Rush</title>
+
+  <link rel="stylesheet" href="../00_SHARED_ASSETS/pyquest-hud.css">
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js" defer></script>
+  <script src="../00_SHARED_ASSETS/SoundManager.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-effects.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-bridge.js"></script>
+</head>
+
+<body>
+  <main class="game-container">
+    <div class="game-layout">
+      <!-- KHU VỰC TRÁI: CÂU HỎI & ĐÁP ÁN -->
+      <section class="stage-column" aria-label="Khu vực thử thách">
+        <header class="game-header">
+          <div class="game-heading">
+            <div class="game-icon">⚡</div>
+            <div>
+              <h1>Speed Rush: Toán &amp; Tư Duy</h1>
+              <p class="subtitle">Giải nhanh các thử thách để đạt mục tiêu câu đúng</p>
+            </div>
+          </div>
+
+          <button id="soundBtn" class="sound-button pq-btn" type="button" aria-label="Bật hoặc tắt âm thanh">
+            🔊
+          </button>
+        </header>
+
+        <section class="progress-section">
+          <div class="progress-caption">
+            <span>Tiến độ hoàn thành mục tiêu</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </section>
+
+        <section class="question-card" aria-live="polite">
+          <div class="question-meta">
+            <span id="questionBadge" class="badge">Cấp độ 1</span>
+            <span id="comboBadge" class="badge badge-streak">Chuỗi: 0</span>
+          </div>
+
+          <div id="promptText" class="prompt-text">Đang tải thử thách...</div>
+          <div id="hintText" class="hint-text hidden"></div>
+
+          <div id="choicesGrid" class="choices-grid" role="group" aria-label="Các lựa chọn đáp án"></div>
+        </section>
+      </section>
+
+      <!-- KHU VỰC PHẢI: THỐNG KÊ, TRỢ GIÚP & THÔNG BÁO -->
+      <aside class="sidebar-panel" aria-label="Bảng điều khiển và thông tin">
+        <section class="stats-panel" aria-label="Thông tin ván đấu">
+          <div class="stat-item">
+            <span class="stat-label">Thời gian còn lại</span>
+            <strong id="timeLeft">60s</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Câu đúng / Mục tiêu</span>
+            <strong id="correctGoal">0/10</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Điểm hiện tại</span>
+            <strong id="scoreValue">0</strong>
+          </div>
+        </section>
+
+        <section class="help-panel">
+          <div class="help-heading">
+            <h2>Trợ giúp</h2>
+            <p>XP hiện có: <strong id="xpValue">0</strong></p>
+          </div>
+
+          <div class="help-buttons">
+            <button id="eliminateBtn" class="help-button pq-btn pq-btn--accent" type="button">
+              <span class="help-icon">✂️</span>
+              <span class="help-text">
+                <strong>Loại 2 đáp án sai</strong>
+                <small>Trừ 10 XP</small>
+              </span>
+            </button>
+
+            <button id="extraTimeBtn" class="help-button pq-btn pq-btn--accent" type="button">
+              <span class="help-icon">⏱️</span>
+              <span class="help-text">
+                <strong>Thêm +12 giây</strong>
+                <small>Trừ 10 XP</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <div id="message" class="message" role="status" aria-live="polite">
+          Chọn đáp án đúng nhanh nhất có thể! (Phím 1-4)
+        </div>
+
+        <footer class="game-footer">
+          <span>🎯 Đạt đủ số câu đúng mục tiêu trước khi hết giờ</span>
+        </footer>
+      </aside>
+    </div>
+  </main>
+
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div id="resultIcon" class="result-icon">🏆</div>
+      <h2 id="resultTitle">Hoàn thành!</h2>
+      <p id="resultMessage"></p>
+
+      <div class="result-stats">
+        <div>
+          <span>Câu đúng</span>
+          <strong id="finalCorrect">0/10</strong>
+        </div>
+        <div>
+          <span>Điểm số</span>
+          <strong id="finalScore">0</strong>
+        </div>
+        <div>
+          <span>Thời gian đã chơi</span>
+          <strong id="finalDuration">00:00</strong>
+        </div>
+        <div>
+          <span>XP đã dùng</span>
+          <strong id="finalXpSpent">0</strong>
+        </div>
+      </div>
+
+      <p id="finalXpText" class="final-xp-text"></p>
+      <p class="closing-note">Kết quả đang được gửi về hệ thống...</p>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

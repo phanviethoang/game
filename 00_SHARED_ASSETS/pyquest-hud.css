@@ -1,0 +1,206 @@
+/* ============================================================================
+   UNIVERSAL EDTECH GAME HUD & FX STYLE v2.1 (00_SHARED_ASSETS/pyquest-hud.css)
+   Hỗ trợ tự động thích ứng Dark Mode & Classroom Light Mode từ dự án mẹ.
+   ============================================================================ */
+#pq-shared-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(7, 11, 20, 0.92);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+
+[data-pq-theme="classroom_light"] #pq-shared-hud {
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid rgba(2, 132, 199, 0.3);
+  color: #0f172a;
+}
+
+.pq-hud-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pq-hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-pq-theme="classroom_light"] .pq-hud-item {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.pq-hud-item strong {
+  color: #38bdf8;
+}
+
+[data-pq-theme="classroom_light"] .pq-hud-item strong {
+  color: #0284c7;
+}
+
+.pq-badge-warn {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* Nút chức năng & trợ giúp nổi bật dùng chung */
+.pq-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.94), rgba(14, 165, 233, 0.88));
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.65), 0 8px 18px rgba(14, 165, 233, 0.25);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.15s ease;
+}
+
+.pq-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.45s ease;
+  pointer-events: none;
+}
+
+.pq-btn:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+.pq-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 0 rgba(15, 23, 42, 0.7), 0 12px 22px rgba(56, 189, 248, 0.35);
+}
+
+.pq-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.65);
+}
+
+.pq-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: grayscale(0.4);
+}
+
+.pq-btn--accent {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: #fde68a;
+  color: #fffbeb;
+  box-shadow: 0 4px 0 #7c2d12, 0 8px 18px rgba(245, 158, 11, 0.3);
+}
+
+.pq-btn--accent:hover:not(:disabled) {
+  box-shadow: 0 6px 0 #7c2d12, 0 12px 22px rgba(245, 158, 11, 0.42);
+}
+
+.pq-btn--accent:active:not(:disabled) {
+  box-shadow: 0 2px 0 #7c2d12;
+}
+
+[data-pq-theme="classroom_light"] .pq-btn {
+  box-shadow: 0 4px 0 rgba(2, 132, 199, 0.35), 0 6px 14px rgba(2, 132, 199, 0.18);
+}
+
+[data-pq-theme="classroom_light"] .pq-btn--accent {
+  color: #ffffff;
+  box-shadow: 0 4px 0 rgba(180, 83, 9, 0.4), 0 6px 14px rgba(245, 158, 11, 0.25);
+}
+
+/* Hiệu ứng chuyển động dùng chung */
+@keyframes pqFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.86);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -44px) scale(0.95);
+  }
+}
+
+.pq-float-badge {
+  position: fixed;
+  z-index: 10005;
+  pointer-events: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #16a34a, #0ea5e9);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.45);
+  animation: pqFloatUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pq-float-badge--warn {
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
+}
+
+@keyframes pqShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1deg); }
+  40% { transform: translateX(6px) rotate(1deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.pq-fx-shake {
+  animation: pqShake 0.34s ease;
+}
+
+@keyframes pqPopMatch {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.09); box-shadow: 0 0 22px rgba(74, 222, 128, 0.7); }
+  100% { transform: scale(1); }
+}
+
+.pq-fx-pop {
+  animation: pqPopMatch 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pq-twemoji {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+  display: inline-block;
+  pointer-events: none;
+}

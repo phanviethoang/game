@@ -1,0 +1,81 @@
+{
+  "gameId": "G002",
+  "name": "Speed Rush - Phản xạ Toán & Tư duy",
+  "version": "1.0.0",
+  "category": "Math & Logic",
+  "grades": [
+    3,
+    4,
+    5
+  ],
+  "difficulty": "adaptive",
+  "entry": "index.html",
+  "status": "active",
+  "protocol": "2.0",
+  "sharedAssetsPath": "../00_SHARED_ASSETS",
+  "description": "Trò chơi giải nhanh các phép tính và câu hỏi tư duy theo cấp độ để đạt mục tiêu câu đúng trước khi hết giờ.",
+  "configuration": {
+    "defaultTimeLimitSec": 60,
+    "levels": {
+      "1": {
+        "timeLimitSec": 60,
+        "targetCorrect": 8,
+        "maxNum": 12,
+        "ops": [
+          "+",
+          "-"
+        ]
+      },
+      "2": {
+        "timeLimitSec": 60,
+        "targetCorrect": 10,
+        "maxNum": 20,
+        "ops": [
+          "+",
+          "-",
+          "*"
+        ]
+      },
+      "3": {
+        "timeLimitSec": 55,
+        "targetCorrect": 12,
+        "maxNum": 30,
+        "ops": [
+          "+",
+          "-",
+          "*"
+        ]
+      },
+      "4": {
+        "timeLimitSec": 50,
+        "targetCorrect": 14,
+        "maxNum": 45,
+        "ops": [
+          "+",
+          "-",
+          "*"
+        ]
+      },
+      "5": {
+        "timeLimitSec": 45,
+        "targetCorrect": 16,
+        "maxNum": 60,
+        "ops": [
+          "+",
+          "-",
+          "*"
+        ]
+      }
+    },
+    "help": {
+      "eliminateTwo": {
+        "xpCost": 10,
+        "effect": "Eliminate two wrong options"
+      },
+      "extraTime": {
+        "xpCost": 10,
+        "secondsAdded": 12
+      }
+    }
+  }
+}

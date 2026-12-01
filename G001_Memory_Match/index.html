@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111b35">
+  <title>G001 - Memory Match</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../00_SHARED_ASSETS/pyquest-hud.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js" defer></script>
+  <script src="../00_SHARED_ASSETS/SoundManager.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-effects.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-bridge.js"></script>
+</head>
+
+<body>
+  <main class="game-container">
+    <div class="game-layout">
+      <!-- KHU VỰC TRÁI: MỞ RỘNG TỐI ĐA BÀN CHƠI -->
+      <section class="board-column" aria-label="Khu vực bàn chơi">
+        <section class="progress-section">
+          <div class="progress-caption">
+            <span>Tiến độ hoàn thành</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </section>
+
+        <section class="board-section">
+          <div id="tensionBanner" class="tension-banner hidden" role="alert" aria-live="assertive">
+            🔥 CẢNH BÁO CUỐI TRẬN: CHỈ CÒN <span id="tensionOpensCount">5</span> LƯỢT MỞ!
+          </div>
+          <div id="gameBoard" class="game-board" aria-label="Bàn chơi Memory Match"></div>
+        </section>
+      </section>
+
+      <!-- KHU VỰC PHẢI: TÊN GAME, CHỌN MODEL, THỐNG KÊ & TRỢ GIÚP -->
+      <aside class="sidebar-panel" aria-label="Bảng điều khiển và thông tin">
+        <header class="game-header">
+          <div class="game-heading">
+            <div class="game-icon">🧠</div>
+            <div>
+              <h1>Memory Match</h1>
+              <p class="subtitle">Lật thẻ tìm các cặp hình giống nhau</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="themeBtn" class="icon-action-btn pq-btn" type="button" aria-label="Chuyển chế độ Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
+              ☀️
+            </button>
+            <button id="soundBtn" class="icon-action-btn pq-btn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">
+              🔊
+            </button>
+          </div>
+        </header>
+
+        <section class="model-bar" aria-label="Chọn bộ hình ảnh">
+          <label for="modelSelect" class="model-label">🎨 Chọn Model hình:</label>
+          <select id="modelSelect" class="model-select">
+            <option value="animals">🐾 Model Thú cưng &amp; Động vật (Twemoji)</option>
+            <option value="ocean">🌊 Model Sinh vật biển (Twemoji)</option>
+            <option value="fruits">🍓 Model Trái cây &amp; Nông sản (Twemoji)</option>
+            <option value="openmoji_mix">✨ Model OpenMoji Tổng hợp (SVG/PNG)</option>
+          </select>
+        </section>
+
+        <section class="stats-panel" aria-label="Thông tin trò chơi">
+          <div class="stat-item level-stat-item">
+            <span class="stat-label">👾 Cấp độ</span>
+            <strong id="levelDisplay">Cấp 0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Lượt mở còn lại</span>
+            <strong id="remainingOpens">72</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Cặp đã tìm</span>
+            <strong id="matchedCount">0/18</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Thời gian còn lại</span>
+            <strong id="timer">02:00</strong>
+          </div>
+        </section>
+
+        <section class="help-panel">
+          <div class="help-heading">
+            <div>
+              <h2>Trợ giúp</h2>
+              <p>XP hiện có: <strong id="xpValue">0</strong></p>
+            </div>
+          </div>
+
+          <div class="help-buttons">
+            <button id="revealPairBtn" class="help-button pq-btn pq-btn--accent" type="button">
+              <span class="help-icon">💡</span>
+              <span class="help-text">
+                <strong>Mở một cặp</strong>
+                <small>Trừ 10 XP</small>
+              </span>
+            </button>
+
+            <button id="addOpensBtn" class="help-button pq-btn pq-btn--accent" type="button">
+              <span class="help-icon">➕</span>
+              <span class="help-text">
+                <strong>Thêm 10 lượt mở</strong>
+                <small>Trừ 10 XP</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <div id="message" class="message" role="status" aria-live="polite">
+          Hãy lật hai thẻ để tìm cặp hình giống nhau!
+        </div>
+
+        <footer class="game-footer">
+          <span>🎯 Tìm đủ 18 cặp hình trong 2 phút để thắng</span>
+        </footer>
+      </aside>
+    </div>
+  </main>
+
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div id="resultIcon" class="result-icon">🏆</div>
+      <h2 id="resultTitle">Hoàn thành!</h2>
+      <p id="resultMessage"></p>
+
+      <div class="result-stats">
+        <div>
+          <span>Cặp đã tìm</span>
+          <strong id="finalPairs">0/18</strong>
+        </div>
+        <div>
+          <span>Lượt mở đã dùng</span>
+          <strong id="finalOpens">0</strong>
+        </div>
+        <div>
+          <span>Thời gian</span>
+          <strong id="finalTime">00:00</strong>
+        </div>
+        <div>
+          <span>XP đã sử dụng</span>
+          <strong id="finalXpSpent">0</strong>
+        </div>
+      </div>
+
+      <p id="finalXpText" class="final-xp-text"></p>
+      <p class="closing-note">Kết quả đang được gửi về hệ thống...</p>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
