@@ -167,6 +167,17 @@
     document.body.classList.remove("has-shared-hud");
   }
 
+  function sendXpUpdate() {
+    postToParent({
+      type: "XP_UPDATE",
+      projectId: contractContext.projectId,
+      studentId: contractContext.studentId,
+      sessionId: contractContext.sessionId,
+      xpSpent: xpSpent,
+      xpAfter: currentXp
+    });
+  }
+
   function postToParent(payload) {
     try {
       if (window.parent && window.parent !== window) {
@@ -797,6 +808,7 @@
     if (!freeFromExternal) {
       currentXp -= HELP_COST;
       xpSpent += HELP_COST;
+      sendXpUpdate();
     }
     helpRevealUses++;
 
@@ -867,6 +879,7 @@
     if (!freeFromExternal) {
       currentXp -= HELP_COST;
       xpSpent += HELP_COST;
+      sendXpUpdate();
     }
 
     const added = Math.max(1, Number(amount) || EXTRA_OPENS);
@@ -932,6 +945,8 @@
       projectId: contractContext.projectId,
       studentId: contractContext.studentId,
       sessionId: contractContext.sessionId,
+      xpSpent: xpSpent,
+      xpAfter: currentXp,
       savedState: snap
     });
 
@@ -999,6 +1014,8 @@
         projectId: contractContext.projectId,
         studentId: contractContext.studentId,
         sessionId: contractContext.sessionId,
+        xpSpent: xpSpent,
+        xpAfter: currentXp,
         won: Boolean(won),
         score,
         durationSec: elapsedSeconds,
