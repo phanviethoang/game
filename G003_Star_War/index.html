@@ -13,13 +13,19 @@
       <section class="board-column">
         <header class="game-header">
           <div class="game-heading">
-            <span class="game-icon" aria-hidden="true">🚀</span>
+            <span class="game-icon anim-float" aria-hidden="true">🚀</span>
             <div>
               <h1>STAR WAR</h1>
               <p class="subtitle">Bắn hạ phi thuyền địch &amp; bảo vệ ngân hà (tối đa 2 phút)</p>
             </div>
           </div>
           <div class="header-actions">
+            <select id="skinSelect" class="skin-select pq-btn" aria-label="Chọn bộ skin chiến đấu" title="Chọn bộ skin phi thuyền &amp; chiến trường">
+              <option value="cyber_falcon">🚀 Skin: Ưng Bạc Cyber</option>
+              <option value="solar_phoenix">🔥 Skin: Phượng Hoàng Lửa</option>
+              <option value="emerald_viper">🐉 Skin: Mãng Xà Ngọc Lục</option>
+              <option value="nebula_phantom">👾 Skin: Bóng Ma Tinh Vân</option>
+            </select>
             <button id="themeBtn" class="icon-action-btn pq-btn" type="button" aria-label="Chuyển chế độ Sáng/Tối" title="Chuyển chế độ Sáng/Tối">☀️</button>
             <button id="soundBtn" class="sound-button pq-btn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">🔊</button>
           </div>
@@ -40,6 +46,12 @@
             ⚠️ CẢNH BÁO: CHỈ CÒN <span id="tensionShieldCount">1</span> LÁ CHẮN CUỐI!
           </div>
           <canvas id="starCanvas" width="720" height="540" aria-label="Chiến trường không gian Star War"></canvas>
+
+          <div id="preGameOverlay" class="pregame-overlay" role="region" aria-label="Bắt đầu trò chơi">
+            <button id="startBattleBtn" class="pq-btn pq-btn--accent pregame-start-btn" type="button">
+              ▶ Bắt đầu trò chơi
+            </button>
+          </div>
           <div class="touch-controls" aria-label="Điều khiển tàu chiến">
             <button id="moveLeftBtn" class="control-btn pq-btn" type="button">◀ Trái</button>
             <button id="fireBtn" class="control-btn pq-btn pq-btn--accent" type="button">🔥 Bắn</button>
@@ -67,6 +79,14 @@
             <strong id="timer">02:00</strong>
           </div>
           <div class="stat-item">
+            <span class="stat-label">🔫 Hộp đạn</span>
+            <strong id="ammoValue">30/30</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">💠 Loại đạn</span>
+            <strong id="weaponModeValue">Thường</strong>
+          </div>
+          <div class="stat-item">
             <span class="stat-label">⚡ XP hiện có</span>
             <strong id="xpValue">0</strong>
           </div>
@@ -75,20 +95,34 @@
         <div class="help-panel">
           <div class="help-heading">
             <h2>Trợ giúp chiến đấu</h2>
-            <p>Mỗi lần dùng tốn <strong>10 XP</strong></p>
+            <p>Phím tắt: <strong>Q</strong> Lá chắn · <strong>B</strong> Bom (-20 XP) · <strong>E</strong> +15 Đạn · <strong>R</strong> Đạn đặc biệt</p>
           </div>
           <div class="help-buttons">
             <button id="repairShieldBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
               <span class="help-icon">🛡️</span>
               <span class="help-text">
-                <strong>+1 Lá chắn</strong>
+                <strong>+1 Lá chắn [Q]</strong>
                 <small>-10 XP</small>
               </span>
             </button>
             <button id="empBlastBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
-              <span class="help-icon">💥</span>
+              <span class="help-icon anim-pulse">💣</span>
               <span class="help-text">
-                <strong>Xung kích EMP</strong>
+                <strong>Bom / EMP [B]</strong>
+                <small>-20 XP (Gấp đôi)</small>
+              </span>
+            </button>
+            <button id="refillAmmoBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
+              <span class="help-icon anim-bounce">📦</span>
+              <span class="help-text">
+                <strong>+15 Đạn [E]</strong>
+                <small>-10 XP</small>
+              </span>
+            </button>
+            <button id="specialCrateBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
+              <span class="help-icon anim-pulse">🔱</span>
+              <span class="help-text">
+                <strong>Đạn Đặc Biệt [R]</strong>
                 <small>-10 XP</small>
               </span>
             </button>
@@ -100,7 +134,7 @@
         </div>
 
         <footer class="game-footer">
-          <span>Star War v1.0 • PyQuest Contract v2.0</span>
+          <span>Star War v1.6 • Pre-Game Setup, Shootable Crates &amp; Hotkeys • PyQuest Contract v2.0</span>
         </footer>
       </aside>
     </div>

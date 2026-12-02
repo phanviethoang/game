@@ -11,16 +11,95 @@
   const MAX_GAME_SECONDS = 120;
   const INITIAL_SHIELDS = 3;
   const HELP_COST = 10;
+  const BOMB_COST = HELP_COST * 2; // Tăng gấp đôi XP cho quyền bom (20 XP)
   const EMP_BLAST_COUNT = 6;
+  const MAX_AMMO = 30;
+  const INITIAL_AMMO = 30;
+  const AMMO_PACK_AMOUNT = 15;
 
-  // Kho hình ảnh online (Twemoji 72x72 PNG từ Cloudflare CDN)
+  // Kho ảnh động & sprite online (Twemoji / Animated GIF / Multi-frame sprites)
   const SPRITE_URLS = {
     player: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f680.png",
     ufo: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f6f8.png",
     meteor: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2604.png",
     boss: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f47e.png",
     explosion: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4a5.png",
-    shield: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f6e1.png"
+    shield: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f6e1.png",
+    ammoBox: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4e6.png",
+    spark: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/2728.png"
+  };
+
+  // Ảnh động (Animated GIF / Animated WebP) cho hiệu ứng nổ & năng lượng
+  const ANIMATED_MEDIA_URLS = {
+    explosionGif: "https://media.giphy.com/media/3o7abAHo2pUb5m29gI/giphy.gif",
+    warpGif: "https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif"
+  };
+
+  const SKIN_PRESETS = {
+    cyber_falcon: {
+      id: "cyber_falcon",
+      name: "Ưng Bạc Cyber",
+      bgTop: "#060b19",
+      bgBottom: "#0c1938",
+      nebulaColor: "rgba(56, 189, 248, 0.14)",
+      starColor: "#e2e8f0",
+      shipPrimary: "#38bdf8",
+      shipSecondary: "#818cf8",
+      shipCore: "#f8fafc",
+      flameStart: "#fef08a",
+      flameMid: "#38bdf8",
+      laserColor: "#fde047",
+      shieldColor: "#38bdf8",
+      spriteKey: "player"
+    },
+    solar_phoenix: {
+      id: "solar_phoenix",
+      name: "Phượng Hoàng Lửa",
+      bgTop: "#190906",
+      bgBottom: "#351409",
+      nebulaColor: "rgba(251, 146, 60, 0.18)",
+      starColor: "#fef3c7",
+      shipPrimary: "#f97316",
+      shipSecondary: "#facc15",
+      shipCore: "#fffbeb",
+      flameStart: "#ffffff",
+      flameMid: "#f97316",
+      laserColor: "#fb923c",
+      shieldColor: "#facc15",
+      spriteKey: "player"
+    },
+    emerald_viper: {
+      id: "emerald_viper",
+      name: "Mãng Xà Ngọc Lục",
+      bgTop: "#041511",
+      bgBottom: "#092c24",
+      nebulaColor: "rgba(52, 211, 153, 0.16)",
+      starColor: "#d1fae5",
+      shipPrimary: "#10b981",
+      shipSecondary: "#2dd4bf",
+      shipCore: "#ecfdf5",
+      flameStart: "#bbf7d0",
+      flameMid: "#10b981",
+      laserColor: "#4ade80",
+      shieldColor: "#34d399",
+      spriteKey: "player"
+    },
+    nebula_phantom: {
+      id: "nebula_phantom",
+      name: "Bóng Ma Tinh Vân",
+      bgTop: "#14071f",
+      bgBottom: "#290d3f",
+      nebulaColor: "rgba(232, 121, 249, 0.18)",
+      starColor: "#fae8ff",
+      shipPrimary: "#d946ef",
+      shipSecondary: "#8b5cf6",
+      shipCore: "#fdf4ff",
+      flameStart: "#f5d0fe",
+      flameMid: "#c026d3",
+      laserColor: "#f472b6",
+      shieldColor: "#e879f9",
+      spriteKey: "player"
+    }
   };
 
   const LEVELS = [
@@ -42,11 +121,18 @@
   const timerElement = $("timer");
   const progressTextElement = $("progressText");
   const progressBarElement = $("progressBar");
+  const ammoValueElement = $("ammoValue");
+  const weaponModeValueElement = $("weaponModeValue");
   const xpValueElement = $("xpValue");
   const messageElement = $("message");
 
   const repairShieldButton = $("repairShieldBtn");
   const empBlastButton = $("empBlastBtn");
+  const refillAmmoButton = $("refillAmmoBtn");
+  const specialCrateButton = $("specialCrateBtn");
+  const preGameOverlay = $("preGameOverlay");
+  const startBattleBtn = $("startBattleBtn");
+  const skinSelect = $("skinSelect");
   const soundButton = $("soundBtn");
   const themeButton = $("themeBtn");
 
@@ -83,6 +169,12 @@
   let currentLevelConfig = LEVELS[0];
 
   let shields = INITIAL_SHIELDS;
+  let ammo = INITIAL_AMMO;
+  let maxAmmo = MAX_AMMO;
+  let weaponMode = "normal"; // "normal" | "spread" | "piercing"
+  let weaponTimerSec = 0;
+  let lastAmmoDropTime = 0;
+  let animClock = 0;
   let kills = 0;
   let targetKills = LEVELS[0].targetKills;
   let shotsFired = 0;
@@ -100,6 +192,7 @@
   let gameOverSent = false;
   let soundEnabled = true;
   let currentThemeMode = "dark";
+  let currentSkinId = "cyber_falcon";
   let bridgeInitialized = false;
 
   let remainingSeconds = MAX_GAME_SECONDS;
@@ -119,6 +212,8 @@
   let focusLostCount = 0;
 
   const loadedSprites = {};
+  const animatedGifs = {};
+
   function preloadOnlineSprites() {
     Object.entries(SPRITE_URLS).forEach(([key, url]) => {
       const img = new Image();
@@ -130,6 +225,18 @@
         }
       };
       img.src = url;
+    });
+
+    Object.entries(ANIMATED_MEDIA_URLS).forEach(([key, url]) => {
+      const gifImg = new Image();
+      gifImg.crossOrigin = "anonymous";
+      gifImg.decoding = "async";
+      gifImg.onload = () => {
+        if (gifImg.naturalWidth > 0) {
+          animatedGifs[key] = gifImg;
+        }
+      };
+      gifImg.src = url;
     });
   }
 
@@ -262,6 +369,8 @@
   let bullets = [];
   let enemyBullets = [];
   let enemies = [];
+  let ammoPacks = [];
+  let explosions = [];
   let boss = null;
   let particles = [];
   let shockwaves = [];
@@ -382,6 +491,24 @@
     themeButton.textContent = isLight ? "🌙" : "☀️";
   }
 
+  function getCurrentSkin() {
+    return SKIN_PRESETS[currentSkinId] || SKIN_PRESETS.cyber_falcon;
+  }
+
+  function applySkinSetting(skinId, announce = false) {
+    if (!SKIN_PRESETS[skinId]) return;
+    currentSkinId = skinId;
+    document.body.setAttribute("data-skin", currentSkinId);
+    if (skinSelect && skinSelect.value !== currentSkinId) {
+      skinSelect.value = currentSkinId;
+    }
+    if (announce) {
+      setMessage(`Đã trang bị bộ skin: ${getCurrentSkin().name}!`, "success");
+      spawnCollisionEffect(player.x, player.y, getCurrentSkin().shipPrimary, true);
+      playSfx("powerup");
+    }
+  }
+
   function applyThemeSetting(theme) {
     if (!theme || typeof theme !== "string") return;
     contractContext.theme = theme;
@@ -496,10 +623,18 @@
     };
   }
 
+  function getWeaponLabel(mode) {
+    if (mode === "spread") return "Đa hướng (3 tia)";
+    if (mode === "piercing") return "Xuyên phá";
+    return "Thường";
+  }
+
   function updateHelpButtons() {
-    const canUse = gameStarted && !gameFinished && currentXp >= HELP_COST;
-    if (repairShieldButton) repairShieldButton.disabled = !canUse;
-    if (empBlastButton) empBlastButton.disabled = !canUse;
+    const activePlay = gameStarted && !gameFinished;
+    if (repairShieldButton) repairShieldButton.disabled = !activePlay || currentXp < HELP_COST;
+    if (empBlastButton) empBlastButton.disabled = !activePlay || currentXp < BOMB_COST;
+    if (refillAmmoButton) refillAmmoButton.disabled = !activePlay || currentXp < HELP_COST || ammo >= maxAmmo;
+    if (specialCrateButton) specialCrateButton.disabled = !activePlay || currentXp < HELP_COST;
   }
 
   function syncShieldWarning() {
@@ -517,8 +652,20 @@
 
   function updateStats() {
     if (shieldValueElement) shieldValueElement.textContent = String(shields);
+    if (ammoValueElement) ammoValueElement.textContent = `${ammo}/${maxAmmo}`;
+    if (weaponModeValueElement) {
+      weaponModeValueElement.textContent =
+        weaponMode === "normal"
+          ? "Thường"
+          : `${getWeaponLabel(weaponMode)} (${Math.ceil(weaponTimerSec)}s)`;
+    }
     if (killsValueElement) killsValueElement.textContent = `${kills}/${targetKills}`;
     if (xpValueElement) xpValueElement.textContent = String(currentXp);
+
+    const ammoBoxEl = ammoValueElement && ammoValueElement.closest ? ammoValueElement.closest(".stat-item") : null;
+    if (ammoBoxEl && ammoBoxEl.classList) {
+      ammoBoxEl.classList.toggle("ammo-empty", ammo <= 0);
+    }
 
     const pct = targetKills > 0 ? Math.min(100, Math.round((kills / targetKills) * 100)) : 0;
     if (progressTextElement) progressTextElement.textContent = `${pct}%`;
@@ -701,18 +848,133 @@
     } catch (e) {}
   }
 
+  function spawnAmmoPack(x = null, y = -20, forcedType = null) {
+    if (!canvas) return;
+    const w = canvas.width;
+    const px = x !== null ? x : 36 + Math.random() * Math.max(40, w - 72);
+    const roll = Math.random();
+    const crateType = forcedType || (roll < 0.36 ? "spread" : roll < 0.72 ? "piercing" : "normal");
+    ammoPacks.push({
+      x: px,
+      y,
+      vy: 95,
+      r: 19,
+      phase: Math.random() * Math.PI * 2,
+      amount: crateType === "normal" ? AMMO_PACK_AMOUNT : 12,
+      crateType
+    });
+  }
+
+  function applyAmmoCrate(pack) {
+    const gained = Math.min(maxAmmo - ammo, pack.amount);
+    ammo = Math.min(maxAmmo, ammo + pack.amount);
+    if (pack.crateType === "spread" || pack.crateType === "piercing") {
+      weaponMode = pack.crateType;
+      weaponTimerSec = 10;
+      spawnFloatingLabel(`${getWeaponLabel(weaponMode).toUpperCase()} +${gained} ĐẠN!`, player.x, player.y - 30, "#38bdf8");
+      setMessage(`Đã nhận hộp ${getWeaponLabel(weaponMode)} (+${gained} đạn, hiệu lực 10s)!`, "success");
+    } else {
+      spawnFloatingLabel(gained > 0 ? `+${gained} ĐẠN` : "ĐẠN ĐẦY", player.x, player.y - 26, "#4ade80");
+      setMessage(`Đã nhặt hộp đạn thường (+${gained > 0 ? gained : 0} đạn)!`, "success");
+    }
+    spawnCollisionEffect(player.x, player.y, pack.crateType === "piercing" ? "#c084fc" : "#4ade80", true);
+    playSfx("powerup");
+    updateStats();
+  }
+
+  function grantSpecialAmmoCrate({ freeFromExternal = false } = {}) {
+    if (gameFinished) return false;
+    if (!gameStarted) startGame();
+    if (!freeFromExternal && currentXp < HELP_COST) {
+      setMessage("Bạn không đủ 10 XP để mở hộp đạn đặc biệt.", "warning");
+      return false;
+    }
+    if (!freeFromExternal) {
+      currentXp -= HELP_COST;
+      xpSpent += HELP_COST;
+      sendXpUpdate();
+    }
+    helpUses++;
+    const nextType = weaponMode === "spread" ? "piercing" : "spread";
+    applyAmmoCrate({ amount: 12, crateType: nextType });
+    return true;
+  }
+
+  function refillAmmo({ freeFromExternal = false } = {}) {
+    if (gameFinished) return false;
+    if (!gameStarted) startGame();
+    if (ammo >= maxAmmo) {
+      setMessage("Hộp đạn đã đầy!", "info");
+      return false;
+    }
+    if (!freeFromExternal && currentXp < HELP_COST) {
+      setMessage("Bạn không đủ 10 XP để nạp thêm đạn.", "warning");
+      return false;
+    }
+    if (!freeFromExternal) {
+      currentXp -= HELP_COST;
+      xpSpent += HELP_COST;
+      sendXpUpdate();
+    }
+    const added = Math.min(maxAmmo - ammo, AMMO_PACK_AMOUNT);
+    ammo += added;
+    helpUses++;
+    spawnCollisionEffect(player.x, player.y, "#4ade80", true);
+    spawnFloatingLabel(`+${added} ĐẠN`, player.x, player.y - 28, "#4ade80");
+    updateStats();
+    setMessage(freeFromExternal ? `Đã nạp thêm +${added} viên đạn!` : `Đã nạp thêm +${added} viên đạn (-10 XP).`, "success");
+    playSfx("powerup");
+    return true;
+  }
+
+  function spawnAnimatedExplosion(x, y, size = 56) {
+    explosions.push({
+      x,
+      y,
+      size,
+      life: 0.48,
+      maxLife: 0.48
+    });
+  }
+
   function fireLaser() {
     if (!gameStarted || gameFinished || !canvas) return;
     const now = performance.now();
     if (now - lastShotTime < 175) return;
+    if (ammo <= 0) {
+      setMessage("Hết đạn! Hãy nhặt hộp đạn rơi xuống hoặc nhấn +15 Đạn (-10 XP).", "warning");
+      return;
+    }
     lastShotTime = now;
+    ammo = Math.max(0, ammo - 1);
     shotsFired++;
-    bullets.push({
-      x: player.x,
-      y: player.y - player.h / 2 - 4,
-      vy: -620,
-      r: 4.5
-    });
+    const baseSpeed = 620;
+    const isPiercing = weaponMode === "piercing";
+    if (weaponMode === "spread") {
+      const angles = [-Math.PI / 2 - 0.22, -Math.PI / 2, -Math.PI / 2 + 0.22];
+      for (const ang of angles) {
+        bullets.push({
+          x: player.x,
+          y: player.y - player.h / 2 - 4,
+          vx: Math.cos(ang) * baseSpeed,
+          vy: Math.sin(ang) * baseSpeed,
+          r: 4.5,
+          piercing: false,
+          hitIds: new Set()
+        });
+      }
+    } else {
+      bullets.push({
+        x: player.x,
+        y: player.y - player.h / 2 - 4,
+        vx: 0,
+        vy: -baseSpeed,
+        r: isPiercing ? 6 : 4.5,
+        piercing: isPiercing,
+        hitIds: new Set()
+      });
+    }
+    updateStats();
     playSfx("laser");
   }
 
@@ -793,13 +1055,13 @@
   function triggerEmpBlast({ freeFromExternal = false } = {}) {
     if (gameFinished) return false;
     if (!gameStarted) startGame();
-    if (!freeFromExternal && currentXp < HELP_COST) {
-      setMessage("Bạn không đủ 10 XP để kích hoạt xung kích EMP.", "warning");
+    if (!freeFromExternal && currentXp < BOMB_COST) {
+      setMessage(`Quyền bom cần ${BOMB_COST} XP (tăng gấp đôi). Bạn chưa đủ XP!`, "warning");
       return false;
     }
     if (!freeFromExternal) {
-      currentXp -= HELP_COST;
-      xpSpent += HELP_COST;
+      currentXp -= BOMB_COST;
+      xpSpent += BOMB_COST;
       sendXpUpdate();
     }
     helpUses++;
@@ -817,6 +1079,7 @@
         finalBossDefeated = true;
         kills = Math.max(kills + 2, targetKills);
         spawnCollisionEffect(bx, by, "#fde047", true);
+              spawnAnimatedExplosion(bx, by, 96);
       }
     }
 
@@ -839,7 +1102,7 @@
     setMessage(
       freeFromExternal
         ? `Xung kích EMP đã quét sạch ${toDestroy} mục tiêu!`
-        : `Xung kích EMP đã hạ ${toDestroy} mục tiêu (-10 XP).`,
+        : `Bom EMP đã hạ ${toDestroy} mục tiêu (-20 XP).`,
       "success"
     );
     if (kills >= targetKills && !boss) {
@@ -849,18 +1112,48 @@
   }
 
   function drawUprightShip(x, y, size) {
-    const img = loadedSprites.player;
+    const skin = getCurrentSkin();
+    const img = loadedSprites[skin.spriteKey];
+    const bobY = Math.sin(animClock * 7) * 2.5;
+    const flameLen = 12 + Math.sin(animClock * 28) * 5;
+    const wingSpan = size * (0.64 + Math.sin(animClock * 8) * 0.04);
+
+    ctx.save();
+    ctx.translate(x, y + bobY);
+
+    // Cánh năng lượng đặc trưng theo bộ skin
+    ctx.fillStyle = skin.shipSecondary;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.25);
+    ctx.lineTo(wingSpan, size * 0.34);
+    ctx.lineTo(size * 0.2, size * 0.22);
+    ctx.lineTo(-size * 0.2, size * 0.22);
+    ctx.lineTo(-wingSpan, size * 0.34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Ngọn lửa động cơ đôi theo màu skin
+    const grad = ctx.createLinearGradient(0, size * 0.34, 0, size * 0.34 + flameLen);
+    grad.addColorStop(0, skin.flameStart);
+    grad.addColorStop(0.55, skin.flameMid);
+    grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-8, size * 0.34);
+    ctx.lineTo(0, size * 0.34 + flameLen);
+    ctx.lineTo(8, size * 0.34);
+    ctx.closePath();
+    ctx.fill();
+
     if (img && img.complete && img.naturalWidth > 0) {
-      // Twemoji 🚀 mặc định hướng chéo 45° lên phải -> xoay -45° (-Math.PI / 4) để mũi tàu hướng thẳng lên trên
       ctx.save();
-      ctx.translate(x, y);
       ctx.rotate(-Math.PI / 4);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       ctx.restore();
     } else {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = skin.shipPrimary;
       ctx.beginPath();
       ctx.moveTo(0, -size / 2);
       ctx.lineTo(size * 0.44, size / 2);
@@ -868,8 +1161,15 @@
       ctx.lineTo(-size * 0.44, size / 2);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
     }
+
+    // Lõi tinh thể trên thân tàu
+    ctx.fillStyle = skin.shipCore;
+    ctx.beginPath();
+    ctx.arc(0, 2, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   function drawSpriteOrFallback(spriteKey, x, y, size, fallbackDraw) {
@@ -894,11 +1194,24 @@
       ctx.translate(dx, dy);
     }
 
-    ctx.fillStyle = "#060b19";
+    const skin = getCurrentSkin();
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, skin.bgTop);
+    bgGrad.addColorStop(1, skin.bgBottom);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Quầng tinh vân động theo bộ skin
+    const nebX = w * 0.5 + Math.sin(animClock * 0.7) * 90;
+    const nebY = h * 0.38 + Math.cos(animClock * 0.5) * 40;
+    const nebGrad = ctx.createRadialGradient(nebX, nebY, 18, nebX, nebY, 240);
+    nebGrad.addColorStop(0, skin.nebulaColor);
+    nebGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = nebGrad;
     ctx.fillRect(0, 0, w, h);
 
     // Sao nền
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = skin.starColor;
     for (const st of stars) {
       ctx.beginPath();
       ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
@@ -935,7 +1248,7 @@
 
     if (shields > 0) {
       ctx.save();
-      ctx.strokeStyle = shields === 1 ? "#f87171" : "#38bdf8";
+      ctx.strokeStyle = shields === 1 ? "#f87171" : skin.shieldColor;
       ctx.globalAlpha = 0.45;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -944,12 +1257,22 @@
       ctx.restore();
     }
 
-    // Đạn laser người chơi
-    ctx.fillStyle = "#fde047";
+    // Đạn laser người chơi (hỗ trợ đa hướng & xuyên phá)
     for (const b of bullets) {
+      ctx.save();
+      ctx.fillStyle = b.piercing ? "#c084fc" : skin.laserColor;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       ctx.fill();
+      if (b.piercing) {
+        ctx.strokeStyle = "#f0abfc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y - b.r - 5);
+        ctx.lineTo(b.x, b.y + b.r + 5);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // Đạn địch
@@ -960,14 +1283,51 @@
       ctx.fill();
     }
 
-    // Phi thuyền & thiên thạch địch
+    // Hộp đạn trên chiến trường (chuyển động nhấp nhô & phát sáng)
+    for (const pack of ammoPacks) {
+      const py = pack.y + Math.sin(animClock * 6 + pack.phase) * 3;
+      const scale = 1 + Math.sin(animClock * 5 + pack.phase) * 0.08;
+      ctx.save();
+      ctx.translate(pack.x, py);
+      ctx.scale(scale, scale);
+      drawSpriteOrFallback("ammoBox", 0, 0, pack.r * 1.85, () => {
+        ctx.fillStyle = pack.crateType === "piercing" ? "#c084fc" : pack.crateType === "spread" ? "#38bdf8" : "#4ade80";
+        ctx.fillRect(-12, -12, 24, 24);
+      });
+      const tagText =
+        pack.crateType === "spread"
+          ? "ĐA HƯỚNG"
+          : pack.crateType === "piercing"
+          ? "XUYÊN PHÁ"
+          : `+${pack.amount}`;
+      ctx.fillStyle =
+        pack.crateType === "piercing"
+          ? "#e9d5ff"
+          : pack.crateType === "spread"
+          ? "#bae6fd"
+          : "#bbf7d0";
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(tagText, 0, -pack.r - 4);
+      ctx.restore();
+    }
+
+    // Phi thuyền & thiên thạch địch (ảnh động xoay/nhún theo thời gian)
     for (const en of enemies) {
-      drawSpriteOrFallback(en.kind, en.x, en.y, en.r * 1.9, () => {
+      ctx.save();
+      ctx.translate(en.x, en.y);
+      if (en.kind === "meteor") {
+        ctx.rotate(animClock * 2.4 * (en.vx >= 0 ? 1 : -1));
+      } else {
+        ctx.rotate(Math.sin(animClock * 5 + en.x * 0.03) * 0.14);
+      }
+      drawSpriteOrFallback(en.kind, 0, 0, en.r * 1.95, () => {
         ctx.fillStyle = en.kind === "meteor" ? "#f97316" : "#ef4444";
         ctx.beginPath();
-        ctx.arc(en.x, en.y, en.r, 0, Math.PI * 2);
+        ctx.arc(0, 0, en.r, 0, Math.PI * 2);
         ctx.fill();
       });
+      ctx.restore();
 
       if (en.hp > 1) {
         ctx.save();
@@ -982,14 +1342,21 @@
       }
     }
 
-    // Boss cuối cùng + thanh máu
+    // Boss cuối cùng + ảnh động nhịp đập + thanh máu
     if (boss) {
-      drawSpriteOrFallback("boss", boss.x, boss.y, boss.r * 2.1, () => {
+      const bossPulse = 1 + Math.sin(animClock * 6) * 0.07;
+      const bossTilt = Math.sin(animClock * 3) * 0.1;
+      ctx.save();
+      ctx.translate(boss.x, boss.y);
+      ctx.rotate(bossTilt);
+      ctx.scale(bossPulse, bossPulse);
+      drawSpriteOrFallback("boss", 0, 0, boss.r * 2.15, () => {
         ctx.fillStyle = "#e11d48";
         ctx.beginPath();
-        ctx.arc(boss.x, boss.y, boss.r, 0, Math.PI * 2);
+        ctx.arc(0, 0, boss.r, 0, Math.PI * 2);
         ctx.fill();
       });
+      ctx.restore();
 
       const barW = 140;
       const barH = 9;
@@ -1011,6 +1378,18 @@
       ctx.textAlign = "center";
       ctx.fillText(`BOSS CUỐI (${boss.hp}/${boss.maxHp})`, boss.x, by - 5);
       ctx.restore();
+    }
+
+    // Ảnh động nổ (GIF / sprite nổ) trên canvas
+    for (const ex of explosions) {
+      const alpha = Math.max(0, ex.life / ex.maxLife);
+      const expImg = animatedGifs.explosionGif || loadedSprites.explosion;
+      if (expImg && expImg.complete && expImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(expImg, ex.x - ex.size / 2, ex.y - ex.size / 2, ex.size, ex.size);
+        ctx.restore();
+      }
     }
 
     // Chữ nổi va chạm
@@ -1045,6 +1424,12 @@
     if (!lastFrameTime) lastFrameTime = now;
     const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
     lastFrameTime = now;
+    animClock += dt;
+
+    for (let i = explosions.length - 1; i >= 0; i--) {
+      explosions[i].life -= dt;
+      if (explosions[i].life <= 0) explosions.splice(i, 1);
+    }
 
     if (screenShakeTime > 0) {
       screenShakeTime = Math.max(0, screenShakeTime - dt);
@@ -1074,6 +1459,14 @@
     }
 
     if (gameStarted && !gameFinished && canvas) {
+      if (weaponMode !== "normal") {
+        weaponTimerSec = Math.max(0, weaponTimerSec - dt);
+        if (weaponTimerSec <= 0) {
+          weaponMode = "normal";
+          setMessage("Hộp đạn đặc biệt đã hết hiệu lực, quay về đạn thường.", "info");
+        }
+        updateStats();
+      }
       const w = canvas.width;
       const h = canvas.height;
       const cfg = LEVELS[Math.max(0, currentLevel - 1)] || LEVELS[0];
@@ -1104,11 +1497,57 @@
         spawnEnemy();
       }
 
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        bullets[i].y += bullets[i].vy * dt;
-        if (bullets[i].y < -12) {
-          bullets.splice(i, 1);
+      // Thả hộp đạn định kỳ hoặc khi đạn còn ít
+      const ammoDropInterval = ammo <= 8 ? 3600 : 6800;
+      if (!lastAmmoDropTime) lastAmmoDropTime = now;
+      if (now - lastAmmoDropTime >= ammoDropInterval) {
+        lastAmmoDropTime = now;
+        spawnAmmoPack();
+      }
+
+      // Cập nhật hộp đạn rơi và nhặt hộp đạn
+      for (let i = ammoPacks.length - 1; i >= 0; i--) {
+        const pack = ammoPacks[i];
+        pack.y += pack.vy * dt;
+        if (pack.y > h + 24) {
+          ammoPacks.splice(i, 1);
+          continue;
         }
+        const dx = pack.x - player.x;
+        const dy = pack.y - player.y;
+        if (dx * dx + dy * dy <= (pack.r + player.w * 0.5) * (pack.r + player.w * 0.5)) {
+          ammoPacks.splice(i, 1);
+          applyAmmoCrate(pack);
+        }
+      }
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += (b.vx || 0) * dt;
+        b.y += b.vy * dt;
+        if (b.y < -14 || b.x < -14 || b.x > w + 14) {
+          bullets.splice(i, 1);
+          continue;
+        }
+
+        // Bắn trúng hộp đạn / hộp loại đạn để thu thập ngay
+        let collectedCrate = false;
+        for (let p = ammoPacks.length - 1; p >= 0; p--) {
+          const pack = ammoPacks[p];
+          const cdx = b.x - pack.x;
+          const cdy = b.y - pack.y;
+          if (cdx * cdx + cdy * cdy <= (pack.r + b.r + 6) * (pack.r + b.r + 6)) {
+            ammoPacks.splice(p, 1);
+            hitsLanded++;
+            applyAmmoCrate(pack);
+            if (!b.piercing) {
+              bullets.splice(i, 1);
+              collectedCrate = true;
+            }
+            break;
+          }
+        }
+        if (collectedCrate) continue;
       }
 
       // Đạn địch di chuyển và va chạm tàu người chơi
@@ -1159,11 +1598,17 @@
         // Đạn người chơi trúng Boss
         for (let j = bullets.length - 1; j >= 0; j--) {
           const b = bullets[j];
+          if (b.piercing && b.hitIds && b.hitIds.has("boss")) continue;
           const dx = b.x - boss.x;
           const dy = b.y - boss.y;
           if (dx * dx + dy * dy <= (boss.r + b.r + 3) * (boss.r + b.r + 3)) {
-            bullets.splice(j, 1);
-            boss.hp -= 1;
+            if (b.piercing) {
+              b.hitIds.add("boss");
+              boss.hp -= 2;
+            } else {
+              bullets.splice(j, 1);
+              boss.hp -= 1;
+            }
             hitsLanded++;
             spawnCollisionEffect(b.x, b.y, "#f43f5e", false);
             if (boss.hp <= 0) {
@@ -1175,6 +1620,7 @@
               currentStreak += 3;
               if (currentStreak > maxCombo) maxCombo = currentStreak;
               spawnCollisionEffect(bx, by, "#fde047", true);
+              spawnAnimatedExplosion(bx, by, 96);
               spawnFloatingLabel("HẠ BOSS CUỐI!", bx, by - 14, "#fde047");
               triggerScreenShake(0.35, 11);
               playSfx("explode");
@@ -1219,17 +1665,25 @@
         }
 
         let hitBullet = false;
+        const enemyKey = `en_${i}_${en.x.toFixed(0)}_${en.y.toFixed(0)}`;
         for (let j = bullets.length - 1; j >= 0; j--) {
           const b = bullets[j];
+          if (b.piercing && b.hitIds && b.hitIds.has(enemyKey)) continue;
           const dx = b.x - en.x;
           const dy = b.y - en.y;
           if (dx * dx + dy * dy <= (en.r + b.r + 2) * (en.r + b.r + 2)) {
-            bullets.splice(j, 1);
-            en.hp -= 1;
+            if (b.piercing) {
+              b.hitIds.add(enemyKey);
+              en.hp -= 2;
+            } else {
+              bullets.splice(j, 1);
+              en.hp -= 1;
+            }
             hitsLanded++;
             hitBullet = true;
             if (en.hp <= 0) {
               spawnCollisionEffect(en.x, en.y, en.kind === "meteor" ? "#fb923c" : "#fde047", true);
+              spawnAnimatedExplosion(en.x, en.y, en.r * 2.4);
               spawnFloatingLabel("+1", en.x, en.y - 10, "#4ade80");
               triggerScreenShake(0.11, 4);
               enemies.splice(i, 1);
@@ -1281,6 +1735,11 @@
       timerInterval = null;
     }
     shields = INITIAL_SHIELDS;
+    ammo = INITIAL_AMMO;
+    maxAmmo = MAX_AMMO;
+    weaponMode = "normal";
+    weaponTimerSec = 0;
+    lastAmmoDropTime = 0;
     kills = 0;
     shotsFired = 0;
     hitsLanded = 0;
@@ -1302,6 +1761,8 @@
     bullets = [];
     enemyBullets = [];
     enemies = [];
+    ammoPacks = [];
+    explosions = [];
     boss = null;
     particles = [];
     shockwaves = [];
@@ -1332,6 +1793,8 @@
 
     if (typeof state.soundEnabled === "boolean") applySoundSetting(state.soundEnabled);
     if (state.theme) applyThemeSetting(state.theme);
+    if (state.skin && SKIN_PRESETS[state.skin]) applySkinSetting(state.skin, false);
+    else if (state.gameConfig && state.gameConfig.skin && SKIN_PRESETS[state.gameConfig.skin]) applySkinSetting(state.gameConfig.skin, false);
     syncHudOffset();
 
     currentLevel = resolveExternalLevel(state);
@@ -1348,11 +1811,24 @@
   function startGame() {
     if (gameFinished) return;
     if (gameStarted) return;
+    if (preGameOverlay) preGameOverlay.classList.add("hidden");
     gameStarted = true;
     lastSpawnTime = performance.now();
     startTimer();
     updateStats();
     playSfx("powerup");
+  }
+
+  function applyPreGameSelectionAndStart() {
+    if (!bridgeInitialized) {
+      const state = {
+        ...getBridgeState(),
+        ...contractContext
+      };
+      initializeGame(state);
+      bridgeInitialized = true;
+    }
+    startGame();
   }
 
   function isSessionMatched(payloadSessionId) {
@@ -1401,6 +1877,10 @@
       repairShield({ freeFromExternal: true });
     } else if (item === "emp" || item === "emp_blast" || item === "blast") {
       triggerEmpBlast({ freeFromExternal: true });
+    } else if (item === "ammo" || item === "ammo_pack" || item === "refill_ammo") {
+      refillAmmo({ freeFromExternal: true });
+    } else if (item === "spread" || item === "piercing" || item === "special_ammo") {
+      grantSpecialAmmoCrate({ freeFromExternal: true });
     }
   }
 
@@ -1408,6 +1888,7 @@
     if (!settings) return;
     if (typeof settings.soundEnabled === "boolean") applySoundSetting(settings.soundEnabled);
     if (settings.theme) applyThemeSetting(settings.theme);
+    if (settings.skin) applySkinSetting(settings.skin, true);
     syncHudOffset();
   }
 
@@ -1443,6 +1924,21 @@
       e.preventDefault();
       keys.fire = true;
     }
+    if (!e.repeat && gameStarted && !gameFinished) {
+      if (e.code === "KeyQ") {
+        e.preventDefault();
+        repairShield({ freeFromExternal: false });
+      } else if (e.code === "KeyB") {
+        e.preventDefault();
+        triggerEmpBlast({ freeFromExternal: false });
+      } else if (e.code === "KeyE") {
+        e.preventDefault();
+        refillAmmo({ freeFromExternal: false });
+      } else if (e.code === "KeyR") {
+        e.preventDefault();
+        grantSpecialAmmoCrate({ freeFromExternal: false });
+      }
+    }
   });
 
   window.addEventListener("keyup", (e) => {
@@ -1459,6 +1955,13 @@
     soundButton.addEventListener("click", () => {
       inputEventsCount++;
       applySoundSetting(!soundEnabled);
+    });
+  }
+
+  if (skinSelect) {
+    skinSelect.addEventListener("change", (e) => {
+      inputEventsCount++;
+      applySkinSetting(e.target.value, true);
     });
   }
 
@@ -1481,6 +1984,20 @@
     empBlastButton.addEventListener("click", () => {
       inputEventsCount++;
       triggerEmpBlast({ freeFromExternal: false });
+    });
+  }
+
+  if (refillAmmoButton) {
+    refillAmmoButton.addEventListener("click", () => {
+      inputEventsCount++;
+      refillAmmo({ freeFromExternal: false });
+    });
+  }
+
+  if (specialCrateButton) {
+    specialCrateButton.addEventListener("click", () => {
+      inputEventsCount++;
+      grantSpecialAmmoCrate({ freeFromExternal: false });
     });
   }
 
@@ -1520,19 +2037,26 @@
     return false;
   }
 
+  if (startBattleBtn) {
+    startBattleBtn.addEventListener("click", () => {
+      inputEventsCount++;
+      applyPreGameSelectionAndStart();
+    });
+  }
+
   function startStandalone() {
     initializeGame({
-      projectId: "standalone",
-      level: 1,
-      currentXp: 100
+      ...getBridgeState(),
+      projectId: contractContext.projectId || "standalone"
     });
-    startGame();
+    if (preGameOverlay) preGameOverlay.classList.remove("hidden");
   }
 
   function bootGame() {
     preloadOnlineSprites();
     initStars();
     applySoundSetting(soundEnabled);
+    applySkinSetting(currentSkinId, false);
     updateThemeButton();
     sendGameReady();
 
@@ -1550,7 +2074,9 @@
     }
     syncHudOffset();
 
-    if (state.projectId === "standalone" || window.parent === window || getXpFromState(state) >= HELP_COST) {
+    if (state.projectId === "standalone" || window.parent === window) {
+      if (preGameOverlay) preGameOverlay.classList.remove("hidden");
+    } else if (getXpFromState(state) >= HELP_COST) {
       startGame();
       updateStats();
     }
