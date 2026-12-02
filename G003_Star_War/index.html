@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star War - Chiến Binh Ngân Hà</title>
+  <link rel="stylesheet" href="../00_SHARED_ASSETS/pyquest-hud.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-container">
+    <div class="game-layout">
+      <section class="board-column">
+        <header class="game-header">
+          <div class="game-heading">
+            <span class="game-icon" aria-hidden="true">🚀</span>
+            <div>
+              <h1>STAR WAR</h1>
+              <p class="subtitle">Bắn hạ phi thuyền địch &amp; bảo vệ ngân hà (tối đa 2 phút)</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="themeBtn" class="icon-action-btn pq-btn" type="button" aria-label="Chuyển chế độ Sáng/Tối" title="Chuyển chế độ Sáng/Tối">☀️</button>
+            <button id="soundBtn" class="sound-button pq-btn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">🔊</button>
+          </div>
+        </header>
+
+        <div class="progress-section">
+          <div class="progress-caption">
+            <span>Mục tiêu tiêu diệt</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="arena-section">
+          <div id="tensionBanner" class="tension-banner hidden">
+            ⚠️ CẢNH BÁO: CHỈ CÒN <span id="tensionShieldCount">1</span> LÁ CHẮN CUỐI!
+          </div>
+          <canvas id="starCanvas" width="720" height="540" aria-label="Chiến trường không gian Star War"></canvas>
+          <div class="touch-controls" aria-label="Điều khiển tàu chiến">
+            <button id="moveLeftBtn" class="control-btn pq-btn" type="button">◀ Trái</button>
+            <button id="fireBtn" class="control-btn pq-btn pq-btn--accent" type="button">🔥 Bắn</button>
+            <button id="moveRightBtn" class="control-btn pq-btn" type="button">Phải ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar-panel">
+        <div class="stats-panel">
+          <div class="stat-item">
+            <span class="stat-label">👾 Cấp độ</span>
+            <strong id="levelDisplay">Cấp 0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">🛡️ Lá chắn</span>
+            <strong id="shieldValue">3</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">🎯 Đã hạ</span>
+            <strong id="killsValue">0/10</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">⏱️ Thời gian</span>
+            <strong id="timer">02:00</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">⚡ XP hiện có</span>
+            <strong id="xpValue">0</strong>
+          </div>
+        </div>
+
+        <div class="help-panel">
+          <div class="help-heading">
+            <h2>Trợ giúp chiến đấu</h2>
+            <p>Mỗi lần dùng tốn <strong>10 XP</strong></p>
+          </div>
+          <div class="help-buttons">
+            <button id="repairShieldBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
+              <span class="help-icon">🛡️</span>
+              <span class="help-text">
+                <strong>+1 Lá chắn</strong>
+                <small>-10 XP</small>
+              </span>
+            </button>
+            <button id="empBlastBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
+              <span class="help-icon">💥</span>
+              <span class="help-text">
+                <strong>Xung kích EMP</strong>
+                <small>-10 XP</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite">
+          Sẵn sàng! Dùng phím mũi tên / A-D để lái và Space để bắn.
+        </div>
+
+        <footer class="game-footer">
+          <span>Star War v1.0 • PyQuest Contract v2.0</span>
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div id="resultIcon" style="font-size: 2.4rem;">🏆</div>
+      <h2 id="resultTitle" style="margin: 8px 0 4px;">Hoàn thành</h2>
+      <p id="resultMessage" style="margin: 0; opacity: 0.9;"></p>
+      <div class="result-stats">
+        <div>
+          <span>Đã tiêu diệt</span>
+          <strong id="finalKills">0/10</strong>
+        </div>
+        <div>
+          <span>Lá chắn còn lại</span>
+          <strong id="finalShield">3</strong>
+        </div>
+        <div>
+          <span>Thời gian</span>
+          <strong id="finalTime">00:00</strong>
+        </div>
+        <div>
+          <span>XP đã dùng</span>
+          <strong id="finalXpSpent">0</strong>
+        </div>
+      </div>
+      <p id="finalXpText" style="font-size: 0.85rem; opacity: 0.85; margin: 8px 0 14px;"></p>
+    </div>
+  </div>
+
+  <script src="../00_SHARED_ASSETS/SoundManager.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-bridge.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-effects.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
