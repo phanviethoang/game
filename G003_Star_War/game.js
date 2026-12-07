@@ -103,11 +103,11 @@
   };
 
   const LEVELS = [
-    { level: 1, title: "Khởi động", enemySpeed: 1.35, spawnIntervalMs: 950, targetKills: 14, enemyHp: 1, enemyShotChance: 0.25, bossHp: 8 },
-    { level: 2, title: "Tuần tra", enemySpeed: 1.65, spawnIntervalMs: 780, targetKills: 20, enemyHp: 1, enemyShotChance: 0.35, bossHp: 12 },
-    { level: 3, title: "Chiến đấu", enemySpeed: 1.95, spawnIntervalMs: 640, targetKills: 26, enemyHp: 2, enemyShotChance: 0.45, bossHp: 16 },
-    { level: 4, title: "Bão thiên thạch", enemySpeed: 2.3, spawnIntervalMs: 520, targetKills: 34, enemyHp: 2, enemyShotChance: 0.55, bossHp: 22 },
-    { level: 5, title: "Hạm đội bóng tối", enemySpeed: 2.65, spawnIntervalMs: 410, targetKills: 42, enemyHp: 3, enemyShotChance: 0.65, bossHp: 30 }
+    {"level": 1, "title": "Khởi động", "enemySpeed": 1.15, "spawnIntervalMs": 1150, "targetKills": 12, "enemyHp": 1, "enemyShotChance": 0.15, "bossHp": 6},
+    {"level": 2, "title": "Tuần tra", "enemySpeed": 1.35, "spawnIntervalMs": 950, "targetKills": 14, "enemyHp": 1, "enemyShotChance": 0.25, "bossHp": 8},
+    {"level": 3, "title": "Chiến đấu", "enemySpeed": 1.65, "spawnIntervalMs": 780, "targetKills": 20, "enemyHp": 1, "enemyShotChance": 0.35, "bossHp": 12},
+    {"level": 4, "title": "Bão thiên thạch", "enemySpeed": 1.95, "spawnIntervalMs": 640, "targetKills": 26, "enemyHp": 2, "enemyShotChance": 0.45, "bossHp": 16},
+    {"level": 5, "title": "Hạm đội bóng tối", "enemySpeed": 2.3, "spawnIntervalMs": 520, "targetKills": 34, "enemyHp": 2, "enemyShotChance": 0.55, "bossHp": 22}
   ];
 
   const $ = (id) => document.getElementById(id);

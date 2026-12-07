@@ -1,0 +1,52 @@
+{
+  "id": "G004_Python_Typing",
+  "title": "Python Typing 3D - Luyện Gõ Lệnh & Logic",
+  "version": "1.0.0",
+  "protocolVersion": "2.0",
+  "targetGrade": "Lớp 3-5+",
+  "maxDurationSec": 120,
+  "helpCostXp": 10,
+  "levels": [
+    {
+      "level": 1,
+      "title": "Từ khóa & Lệnh cơ bản",
+      "mode": "classic_type",
+      "targetCount": 12,
+      "fallSpeed": 0.0,
+      "spawnIntervalMs": 1400
+    },
+    {
+      "level": 2,
+      "title": "Phép toán Python",
+      "mode": "math_rush",
+      "targetCount": 15,
+      "fallSpeed": 28,
+      "spawnIntervalMs": 1650
+    },
+    {
+      "level": 3,
+      "title": "Phép toán logic",
+      "mode": "logic_core",
+      "targetCount": 18,
+      "fallSpeed": 34,
+      "spawnIntervalMs": 1550
+    },
+    {
+      "level": 4,
+      "title": "Chuỗi lệnh liên hoàn",
+      "mode": "combo_stream",
+      "targetCount": 20,
+      "fallSpeed": 40,
+      "spawnIntervalMs": 1450
+    },
+    {
+      "level": 5,
+      "title": "Lõi Tối Thượng 3D",
+      "mode": "boss_overload",
+      "targetCount": 24,
+      "fallSpeed": 46,
+      "spawnIntervalMs": 1250,
+      "bossHp": 10
+    }
+  ]
+}

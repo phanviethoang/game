@@ -10,7 +10,7 @@
   const BRIDGE_VERSION = "2.0";
   const TOTAL_PAIRS = 18;
   const TOTAL_CARDS = 36;
-  const INITIAL_OPENS = 72;
+  const INITIAL_OPENS = 60;
   const MAX_GAME_SECONDS = 120; // Giới hạn tối đa 2 phút (120 giây)
   const HELP_COST = 10;
   const EXTRA_OPENS = 10;
@@ -59,11 +59,12 @@
   };
 
   const LEVELS = [
-    { level: 1, types: 2, title: "Khởi động" },
-    { level: 2, types: 3, title: "Dễ" },
-    { level: 3, types: 4, title: "Trung bình" },
-    { level: 4, types: 5, title: "Khó" },
-    { level: 5, types: 6, title: "Thử thách" }
+    { level: 1, types: 3, title: "Khởi động" },
+    { level: 2, types: 4, title: "Dễ" },
+    { level: 3, types: 5, title: "Trung bình" },
+    { level: 4, types: 6, title: "Khó" },
+    { level: 5, types: 9, title: "Thử thách" },
+    { level: 6, types: 18, title: "Siêu cấp" }
   ];
 
   const SYMBOLS = [
@@ -324,7 +325,7 @@
     if (!Number.isFinite(parsed)) return 0;
     const intLv = Math.floor(parsed);
     if (intLv < 1) return 0;
-    return Math.min(5, intLv);
+    return Math.min(6, intLv);
   }
 
   function updateLevelDisplay() {

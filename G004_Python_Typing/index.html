@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Typing 3D - Luyện Gõ Code</title>
+  <link rel="stylesheet" href="../00_SHARED_ASSETS/pyquest-hud.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <div class="game-container">
+    <div class="game-layout">
+      <section class="board-column">
+        <header class="game-header">
+          <div class="game-heading">
+            <span class="game-icon anim-float" aria-hidden="true">⌨️</span>
+            <div>
+              <h1>PYTHON TYPING 3D</h1>
+              <p class="subtitle">Luyện gõ từ khóa, lệnh, phép toán &amp; logic Python (tối đa 2 phút)</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="themeBtn" class="icon-action-btn pq-btn" type="button" aria-label="Chuyển chế độ Sáng/Tối" title="Chuyển chế độ Sáng/Tối">☀️</button>
+            <button id="soundBtn" class="sound-button pq-btn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">🔊</button>
+          </div>
+        </header>
+
+        <div class="progress-section">
+          <div class="progress-caption">
+            <span>Tiến độ hoàn thành</span>
+            <span id="progressText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="stage-3d-wrap">
+          <canvas id="threeCanvas" aria-label="Không gian đồ họa 3D"></canvas>
+          <model-viewer
+            id="heroModel3D"
+            class="hero-model-3d"
+            src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+            alt="Mô hình 3D phi hành gia lập trình"
+            auto-rotate
+            rotation-per-second="28deg"
+            disable-zoom
+            interaction-prompt="none">
+          </model-viewer>
+
+          <div id="startOverlay" class="start-overlay">
+            <button id="startGameBtn" class="pq-btn pq-btn--accent start-game-btn" type="button">
+              ▶ Bắt đầu trò chơi
+            </button>
+          </div>
+
+          <div class="typing-hud-layer">
+            <div class="mode-pill-row">
+              <span id="modeBadge" class="mode-badge">Chế độ: Gõ từ khóa</span>
+              <span id="bossHpBadge" class="boss-hp-badge hidden">LÕI BOSS: 10/10</span>
+            </div>
+
+            <div id="fallingTrack" class="falling-track" aria-hidden="true"></div>
+
+            <div class="target-box">
+              <div class="target-label">MỤC TIÊU CẦN GÕ</div>
+              <div id="targetPrompt" class="target-prompt">print("Hello")</div>
+              <div id="targetSubHint" class="target-subhint">Gõ chính xác từng ký tự bên dưới</div>
+            </div>
+
+            <div class="input-row">
+              <input
+                id="typingInput"
+                class="typing-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Gõ vào đây..."
+                aria-label="Ô nhập luyện gõ lệnh Python"
+              />
+            </div>
+
+            <div id="quickChips" class="quick-chips" aria-label="Gợi ý ký tự & từ khóa nhanh"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar-panel">
+        <div class="stats-panel">
+          <div class="stat-item">
+            <span class="stat-label">👾 Cấp độ</span>
+            <strong id="levelDisplay">Cấp 0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">🛡️ Lá chắn</span>
+            <strong id="shieldValue">3</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">🎯 Đã gõ đúng</span>
+            <strong id="completedValue">0/12</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">⏱️ Thời gian</span>
+            <strong id="timer">02:00</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">⚡ XP hiện có</span>
+            <strong id="xpValue">0</strong>
+          </div>
+        </div>
+
+        <div class="help-panel">
+          <div class="help-heading">
+            <h2>Trợ giúp</h2>
+            <p>Mỗi lần dùng tốn <strong>10 XP</strong></p>
+          </div>
+          <div class="help-buttons">
+            <button id="autoSolveBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
+              <span class="help-icon">✨</span>
+              <span class="help-text">
+                <strong>Hoàn tất 1 từ</strong>
+                <small>-10 XP</small>
+              </span>
+            </button>
+            <button id="shieldBoostBtn" class="help-button pq-btn pq-btn--accent" type="button" disabled>
+              <span class="help-icon">🛡️</span>
+              <span class="help-text">
+                <strong>+1 Lá chắn</strong>
+                <small>-10 XP</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite">
+          Sẵn sàng luyện gõ Python 3D!
+        </div>
+
+        <footer class="game-footer">
+          <span>Python Typing 3D • Three.js &amp; Model-Viewer • PyQuest v2.0</span>
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card">
+      <div id="resultIcon" style="font-size: 2.6rem;">🏆</div>
+      <h2 id="resultTitle" style="margin: 8px 0 4px; font-size: 1.5rem;">Hoàn thành</h2>
+      <p id="resultMessage" style="margin: 0; font-size: 1.02rem; opacity: 0.92;"></p>
+      <div class="result-stats">
+        <div>
+          <span>Đã gõ đúng</span>
+          <strong id="finalCompleted">0/12</strong>
+        </div>
+        <div>
+          <span>Độ chính xác</span>
+          <strong id="finalAccuracy">100%</strong>
+        </div>
+        <div>
+          <span>Thời gian</span>
+          <strong id="finalTime">00:00</strong>
+        </div>
+        <div>
+          <span>XP đã dùng</span>
+          <strong id="finalXpSpent">0</strong>
+        </div>
+      </div>
+      <p id="finalXpText" style="font-size: 0.95rem; opacity: 0.9; margin: 10px 0 4px;"></p>
+    </div>
+  </div>
+
+  <script src="../00_SHARED_ASSETS/SoundManager.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-bridge.js"></script>
+  <script src="../00_SHARED_ASSETS/pyquest-effects.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
